@@ -2,10 +2,6 @@
 querying = browser.tabs.query({currentWindow: true, active: true});
 querying.then(onStart);
 
-tabCoordinate ={
-  tabId,
-  windowId
-}
 var debugMode=true;
 var activeTabHistory=[];
 var maxActiveTabHistorySize=100;
@@ -21,6 +17,8 @@ function onStart(tabs){
   debugLog("onStart");
   activeTabHistory.push(tabs[0].id);
   activeTabIndexOnHistory=0;
+
+  //creating the previous tab menu entry
   browser.menus.create({
     id: "previous",
     title: "◀️ Previous Tab (^↑◀)",
@@ -29,6 +27,7 @@ function onStart(tabs){
     contexts: ["all","tab"]
   }, onCreated);
 
+  //creating the next tab menu entry
   browser.menus.create({
     id: "next",
     title: "▶️ Next Tab (^↑▶)",
@@ -39,6 +38,7 @@ function onStart(tabs){
 
 }
 
+//creating the close by hostname menu entry
 browser.menus.create({
   id: "close_host",
   title: "♻︎ Close all Tabs like this (hostname)",
