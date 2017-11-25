@@ -1,0 +1,46 @@
+{
+  "manifest_version": 2,
+  "name": "tabworks",
+  "version": "1.0",
+  "description": "Does works with tabs",
+
+  "icons": {
+    "64": "/media/if_stop.png"
+  },
+
+  "applications": {
+    "gecko": {
+      "strict_min_version": "54.0a1"
+    }
+  },
+
+  "background": {
+    "scripts": ["tabworks.js"]
+  },
+
+  "permissions": [
+    "tabs",
+    "menus",
+    "activeTab"
+  ],
+  "commands": {
+    "previous-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Left",
+        "mac": "MacCtrl+Shift+Left",
+        "linux": "Ctrl+Shift+U",
+        "windows":"Ctrl+Shift+Left"
+      },
+      "description": "Go to the previous active tab"
+    },
+    "next-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Right",
+        "mac": "MacCtrl+Shift+Right",
+        "linux": "Ctrl+Shift+Right",
+        "windows":"Ctrl+Shift+Right"
+      },
+      "description": "Go to the next active tab"
+    }
+  }
+}
