@@ -2,6 +2,11 @@
 querying = browser.tabs.query({currentWindow: true, active: true});
 querying.then(onStart);
 
+function tabCoordinate(tabId,windowId){
+  this.tabId=tabId;
+  this.windowId=windowId;
+}
+
 var debugMode=true;
 var activeTabHistory=[];
 var maxActiveTabHistorySize=100;
@@ -15,7 +20,7 @@ function onError(error) {
 
 function onStart(tabs){
   debugLog("onStart");
-  activeTabHistory.push(tabs[0].id);
+  activeTabHistory.push(new tabCoordinate(tabs[0].id,tabs[0].windowId));
   activeTabIndexOnHistory=0;
 
   //creating the previous tab menu entry
@@ -65,14 +70,14 @@ function handleActivated(activeInfo) {
     //activeTabIndexOnHistory is set on the nagivation method.
   }else{
     if(activeTabIndexOnHistory<activeTabHistory.length-1){ //it's not the last element
-    activeTabHistory.splice(activeTabIndexOnHistory+1,0,activeInfo.tabId);
+    activeTabHistory.splice(activeTabIndexOnHistory+1,0,new tabCoordinate(activeInfo.tabId,activeInfo.windowId));
     activeTabIndexOnHistory++;
     if(activeTabHistory.length>maxActiveTabHistorySize){
       discardedTab=activeTabHistory.shift();
       activeTabIndexOnHistory--;
     }
   }else{ // it's the last element
-  activeTabHistory.push(activeInfo.tabId);
+  activeTabHistory.push(new tabCoordinate(activeInfo.tabId,activeInfo.windowId));
   if(activeTabHistory.length>maxActiveTabHistorySize){
     discardedTab=activeTabHistory.shift();
   }
@@ -134,8 +139,14 @@ function activatePreviousTab(){
   if (activeTabIndexOnHistory>1){
     previousTabIdIndex=activeTabIndexOnHistory-1;
   }
-  previousTabId=activeTabHistory[previousTabIdIndex];
+  previousTabId=activeTabHistory[previousTabIdIndex].tabId;
+  previousWindowId=activeTabHistory[previousTabIdIndex].windowId;
+  currentWindowId=activeTabHistory[activeTabIndexOnHistory].windowId;
   debugLog("previousTabId:"+previousTabId);
+
+  if(previousWindowId!==currentWindowId){
+      browser.windows.update(previousWindowId,{focused:true});
+  }
   browser.tabs.update(previousTabId,{active:true});
   activeTabIndexOnHistory=previousTabIdIndex;
   // debugLog("activatePreviousTab: after swithcing active tab");
@@ -149,7 +160,7 @@ function activateNextTab(){
   if (activeTabIndexOnHistory<activeTabHistory.length-1){
     nextTabIdIndex=activeTabIndexOnHistory+1;
   }
-  nextTabId=activeTabHistory[nextTabIdIndex];
+  nextTabId=activeTabHistory[nextTabIdIndex].tabId;
   debugLog("nextTabId:"+nextTabId);
   browser.tabs.update(nextTabId,{active:true});
   activeTabIndexOnHistory=nextTabIdIndex;
@@ -198,13 +209,18 @@ function handleRemoved(tabId, removeInfo) {
   debugLog("Window ID: " + removeInfo.windowId);
   debugLog("Window is closing: " + removeInfo.isWindowClosing);
   //remove closed tab from activeTabHistory
-  ix=activeTabHistory.indexOf(tabId);
+  // ix=activeTabHistory.indexOf(tabId);
+  ix=activeTabHistory.find(function(value){
+    return value.tabId===tabId;
+  });
   while(ix>-1){
     activeTabHistory.splice(ix,1); //remove the element
     if(ix>=activeTabIndexOnHistory){
       activeTabIndexOnHistory--; // if the shortening happens before the active tab index update the index.
     }
-    ix=activeTabHistory.indexOf(tabId); // search again
+    ix=activeTabHistory.find(function(value){ // search again
+      return value.tabId===tabId;
+    });
   }
 }
 
