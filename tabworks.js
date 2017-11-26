@@ -43,6 +43,41 @@ function onStart(tabs){
 
 }
 
+browser.menus.create({
+  id: "sort_tabs_container",
+  title: "📶 Sort Tabs by ...",
+  enabled:true,
+  contexts: ["tab"]
+}, createSortMenus);
+
+function createSortMenus(){
+  browser.menus.create({
+    id: "sort_by_url",
+    parentId:"sort_tabs_container",
+    title: "URL",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+
+  browser.menus.create({
+    id: "sort_by_access",
+    parentId:"sort_tabs_container",
+    title: "last Access Time ⏱",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+}
+
+
+
+// browser.menus.create({
+//   id: "pin",
+//   title: "📌 Pin/Unpin this Tab",
+//   enabled:true,
+//   contexts: ["tab"]
+// }, onCreated);
+
+
 //creating the close by hostname menu entry
 browser.menus.create({
   id: "close_host",
@@ -52,18 +87,56 @@ browser.menus.create({
 }, onCreated);
 
 browser.menus.create({
-  id: "sort_by_url",
-  title: "📶 Sort Tabs by URL",
+  id: "close_unaccessed_container",
+  title: "⏱ Close Tabs not Accessed for longer than ...",
   enabled:true,
-  contexts: ["all","tab"]
-}, onCreated);
+  contexts: ["tab"]
+}, createCloseByLastAccessMenus);
 
-browser.menus.create({
-  id: "sort_by_access",
-  title: "📶 Sort Tabs by Access Time",
-  enabled:true,
-  contexts: ["all","tab"]
-}, onCreated);
+function createCloseByLastAccessMenus(){
+  browser.menus.create({
+    id: "close_unaccessed_5_mins",
+    parentId: "close_unaccessed_container",
+    title: "5 minutes",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+  browser.menus.create({
+    id: "close_unaccessed_15_mins",
+    parentId: "close_unaccessed_container",
+    title: "15 minutes",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+  browser.menus.create({
+    id: "close_unaccessed_30_mins",
+    parentId: "close_unaccessed_container",
+    title: "30 minutes",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+  browser.menus.create({
+    id: "close_unaccessed_60_mins",
+    parentId: "close_unaccessed_container",
+    title: "1 hour",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+  browser.menus.create({
+    id: "close_unaccessed_120_mins",
+    parentId: "close_unaccessed_container",
+    title: "2 hours",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+  browser.menus.create({
+    id: "close_unaccessed_240_mins",
+    parentId: "close_unaccessed_container",
+    title: "4 hours",
+    enabled:true,
+    contexts: ["tab"]
+  }, onCreated);
+}
 
 function onGotActiveTab(tabInfo){
   debugLog("onGotActiveTab");
@@ -249,6 +322,7 @@ function getCurrentWindowTabs() {
 }
 
 
+
 function sortTabsByUrlClicked(info,tab){
   debugLog("sortTabsByUrlClicked");
   var querying = browser.tabs.query({currentWindow: true});
@@ -286,20 +360,37 @@ function sortTabsByAccess(tabs){
 }
 
 function compareTabsByAccess(tab1,tab2){
-if (tab1.lastAccessed < tab2.lastAccessed)
-return -1;
-if (tab1.lastAccessed > tab2.lastAccessed)
-return 1;
-return 0;
-}
-
-function compareTabsByX(tab1,tab2){
-  if (tab1.url < tab2.url)
-  return -1;
-  if (tab1.url > tab2.url)
-  return 1;
+  if (tab1.lastAccessed < tab2.lastAccessed){
+    return -1;
+  }
+  if (tab1.lastAccessed > tab2.lastAccessed){
+    return 1;
+  }
   return 0;
 }
+
+function closeTabsByUnaccessedTimeClicked(info,tab){
+  tabsQuery = browser.tabs.query({});
+  minutes=parseInt(info.menuItemId.replace("close_unaccessed_","").replace("_mins",""));
+  tabsQuery.then( function(tabs){closeTabsByUnaccessedTime(tabs,minutes);});
+}
+
+
+function closeTabsByUnaccessedTime(tabs,minutes){
+  debugLog("closeTabsByUnaccessedTime");
+  debugLog("minutes: ");
+  debugLog(minutes);
+  debugLog("tabs: ");
+  debugLog(tabs);
+  nowTimestamp=Date.now();
+  toClose=tabs.filter(item => ((nowTimestamp-item.lastAccessed)/60000 > minutes ));
+  closeTabs(toClose);
+}
+
+// function pinTabClicked(info,tab){
+//   browser.tabs.update(tab.tabId,{pinned:!tab.pinned});
+//
+// }
 
 browser.tabs.onRemoved.addListener(handleRemoved);
 
@@ -328,6 +419,20 @@ browser.menus.onClicked.addListener(function(info, tab) {
     case "sort_by_access":
     sortTabsByAccessClicked(info,tab);
     break;
+    case "sort_by_access":
+    sortTabsByAccessClicked(info,tab);
+    break;
+    case "close_unaccessed_5_mins":
+    case "close_unaccessed_15_mins":
+    case "close_unaccessed_30_mins":
+    case "close_unaccessed_60_mins":
+    case "close_unaccessed_120_mins":
+    case "close_unaccessed_240_mins":
+    closeTabsByUnaccessedTimeClicked(info,tab);
+    break;
+    // case "pin":
+    // pinTabClicked(info,tab);
+    // break;
   }
 });
 
