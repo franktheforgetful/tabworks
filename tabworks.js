@@ -46,7 +46,21 @@ function onStart(tabs){
 //creating the close by hostname menu entry
 browser.menus.create({
   id: "close_host",
-  title: "♻︎ Close all Tabs like this (hostname)",
+  title: "♻︎ Close all Tabs like this (by hostname)",
+  enabled:true,
+  contexts: ["all","tab"]
+}, onCreated);
+
+browser.menus.create({
+  id: "sort_by_url",
+  title: "📶 Sort Tabs by URL",
+  enabled:true,
+  contexts: ["all","tab"]
+}, onCreated);
+
+browser.menus.create({
+  id: "sort_by_access",
+  title: "📶 Sort Tabs by Access Time",
   enabled:true,
   contexts: ["all","tab"]
 }, onCreated);
@@ -101,9 +115,9 @@ if(activeTabIndexOnHistory>0){
   });
 }
 if(activeTabIndexOnHistory<activeTabHistory.length-1){ //it's not the last one
-  browser.menus.update("next",{
-    enabled:true
-  });
+browser.menus.update("next",{
+  enabled:true
+});
 }else{
   browser.menus.update("next",{
     enabled:false
@@ -145,7 +159,7 @@ function activatePreviousTab(){
   debugLog("previousTabId:"+previousTabId);
 
   if(previousWindowId!==currentWindowId){
-      browser.windows.update(previousWindowId,{focused:true});
+    browser.windows.update(previousWindowId,{focused:true});
   }
   browser.tabs.update(previousTabId,{active:true});
   activeTabIndexOnHistory=previousTabIdIndex;
@@ -168,16 +182,8 @@ function activateNextTab(){
 
 }
 
-function getCurrentWindowTabs() {
-  return browser.tabs.query({currentWindow: true});
-}
-
-
-
 function closeByHost(info,tab){
   // var querying = browser.tabs.query({url: "*://*.mozilla.org/*"});
-
-
   hostname=extractFqdn(tab.url);
   debugLog("hostname: "+hostname);
   var querying = browser.tabs.query({url: "*://"+hostname+"/*"});
@@ -193,12 +199,16 @@ function extractFqdn(url){
   debugLog(link);
   return link.hostname;
 }
+function getUrlWithoutProtocol(url){
+  debugLog("extractFqdn: "+url);
+  link=document.createElement("a");
+  link.href=url;
+  debugLog("link:");
+  debugLog(link);
 
-function closeTab(tabId){
-
-
-
+  return link.href.replace(link.protocol,"");
 }
+
 
 function doNothing(){
 
@@ -234,6 +244,63 @@ function closeTabs(tabs){
   }
 }
 
+function getCurrentWindowTabs() {
+  return browser.tabs.query({currentWindow: true});
+}
+
+
+function sortTabsByUrlClicked(info,tab){
+  debugLog("sortTabsByUrlClicked");
+  var querying = browser.tabs.query({currentWindow: true});
+  querying.then(sortTabsByUrl, onError);
+}
+
+function sortTabsByUrl(tabs){
+  debugLog("sortTabsByUrl:");
+  debugLog(tabs);
+  tabs.sort(compareTabsByUrl);
+  for(i=0;i<tabs.length;i++){
+    browser.tabs.move(tabs[i].id, {index: i});
+  }
+}
+
+function compareTabsByUrl(tab1,tab2){
+  url1=getUrlWithoutProtocol(tab1.url);
+  url2=getUrlWithoutProtocol(tab2.url);
+  return url1.localeCompare(url2);
+}
+
+function sortTabsByAccessClicked(info,tab){
+  debugLog("sortTabsByUrlClicked");
+  var querying = browser.tabs.query({currentWindow: true});
+  querying.then(sortTabsByAccess, onError);
+}
+
+function sortTabsByAccess(tabs){
+  debugLog("sortTabsByAccess:");
+  debugLog(tabs);
+  tabs.sort(compareTabsByAccess);
+  for(i=0;i<tabs.length;i++){
+    browser.tabs.move(tabs[i].id, {index: i});
+  }
+}
+
+function compareTabsByAccess(tab1,tab2){
+if (tab1.lastAccessed < tab2.lastAccessed)
+return -1;
+if (tab1.lastAccessed > tab2.lastAccessed)
+return 1;
+return 0;
+}
+
+function compareTabsByX(tab1,tab2){
+  if (tab1.url < tab2.url)
+  return -1;
+  if (tab1.url > tab2.url)
+  return 1;
+  return 0;
+}
+
 browser.tabs.onRemoved.addListener(handleRemoved);
 
 browser.tabs.onActivated.addListener(handleActivated);
@@ -255,7 +322,12 @@ browser.menus.onClicked.addListener(function(info, tab) {
     case "close_host":
     closeByHost(info,tab);
     break;
-
+    case "sort_by_url":
+    sortTabsByUrlClicked(info,tab);
+    break;
+    case "sort_by_access":
+    sortTabsByAccessClicked(info,tab);
+    break;
   }
 });
 
