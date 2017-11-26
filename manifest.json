@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "tabworks",
   "version": "1.0",
-  "description": "Does works with tabs",
+  "description": "Does stuff with tabs",
 
   "icons": {
     "64": "/media/if_stop.png"
