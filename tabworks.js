@@ -7,7 +7,7 @@ function tabCoordinate(tabId,windowId){
   this.windowId=windowId;
 }
 
-var debugMode=true;
+var debugMode=false;
 var activeTabHistory=[];
 var maxActiveTabHistorySize=100;
 var activeTabIndexOnHistory=-1;
