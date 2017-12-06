@@ -330,6 +330,7 @@ function handleRemoved(tabId, removeInfo) {
   debugLog("Tab: " + tabId + " is closing");
   debugLog("Window ID: " + removeInfo.windowId);
   debugLog("Window is closing: " + removeInfo.isWindowClosing);
+  var closedTab;
   var discardedTab;
   //remove closed tab from activeTabHistory
   // ix=activeTabHistory.indexOf(tabId);
@@ -337,7 +338,7 @@ function handleRemoved(tabId, removeInfo) {
     return value.tabId===tabId;
   });
   while(ix>-1){
-    activeTabHistory.splice(ix,1); //remove the element
+    closedTab=activeTabHistory.splice(ix,1)[0]; //remove the element
     if(ix>=activeTabIndexOnHistory){
       activeTabIndexOnHistory--; // if the shortening happens before the active tab index update the index.
     }
@@ -345,7 +346,8 @@ function handleRemoved(tabId, removeInfo) {
       return value.tabId===tabId;
     });
   }
-  closedTabHistory.push(new tabCoordinate(tabId,removeInfo.windowId));
+  // closedTabHistory.push(new tabCoordinate(tabId,removeInfo.windowId));
+  closedTabHistory.push(closedTab);
   if(closedTabHistory.length>maxClosedTabHistorySize){
     discardedTab=closedTabHistory.shift();
   }
