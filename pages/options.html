@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <style media="screen">
+  * {
+    box-sizing: border-box;
+  }
+  body{
+    /*background: red;*/
+    background: radial-gradient(circle at center,rgb(185, 176, 203),rgb(240,240,240));
+  }
+  form {
+    overflow: hidden;
+  }
+
+  label {
+    margin-top: 0.3em;
+    float: left;
+    clear:left;
+    width: 300px;
+    padding-right: 24px;
+  }
+  .note{
+    font-size: 70%;
+    color:gray;
+  }
+
+  input {
+    margin-top: 0.3em;
+    float: right;
+    width: calc(100% - 300px);
+  }
+  input:disabled {
+    background-color: #dedede;
+  }
+  button {
+    float: right;
+    width: calc(100% - 300px);
+    text-align: center;
+  }
+  .key{
+    border: solid 1px black;
+    border-radius: 5px;
+    background:lightGray;
+    color:black;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+  }
+  .section_title{
+    text-align: center;
+    font-weight: 200;
+    width:100%;
+    clear:both;
+    margin-top: 1em;
+  }
+  .section_comments{
+    text-align: center;
+    font-size: 85%;
+    color:gray;
+    width:100%;
+    clear:both;
+  }
+  </style>
+</head>
+
+<body>
+
+  <form>
+    <label for="maxActiveTabHistorySize">Active Tab History Size: </label><input type="text" id="maxActiveTabHistorySize" name="maxActiveTabHistorySize" value=""><br>
+    <label for="maxClosedTabHistorySize">Closed Tab History Size: </label><input type="text" id="maxClosedTabHistorySize" name="maxClosedTabHistorySize" value=""><br>
+    <div class="section_title">Keyboard shortcuts</div>
+    <label for="previousActiveTabKey">Previous Active Tab Keyboard Shortcut: <br><span class='note'>On Macs, <span class="key">Ctrl</span> is interpreted as <span class="key">Command</span>, so if you actually need <span class="key">Ctrl</span>, specify <span class="key">MacCtrl</span></span> </label><input type="text" id="previousActiveTabKey" name="previousActiveTabKey" value="" disabled readonly><br>
+    <label for="nextActiveTabKey">Next Active Tab Keyboard Shortcut: </label><input type="text" id="nextActiveTabKey" name="nextActiveTabKey" value="" disabled readonly><br>
+    <div class="section_comments">Unfortunately Firfox does not yet allow customization of keyboard shortcuts (bug id: <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1303384">1303384</a>).</div><br>
+    <button type="submit">Save</button>
+  </form>
+
+  <script src="../options.js"></script>
+
+</body>
+
+</html>

@@ -21,19 +21,23 @@
   "permissions": [
     "tabs",
     "menus",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
+  "options_ui": {
+    "page": "pages/options.html"
+  },
   "commands": {
-    "previous-tab": {
+    "previousActiveTab": {
       "suggested_key": {
         "default": "Ctrl+Shift+Left",
         "mac": "MacCtrl+Shift+Left",
-        "linux": "Ctrl+Shift+U",
+        "linux": "Ctrl+Shift+Left",
         "windows":"Ctrl+Shift+Left"
       },
       "description": "Go to the previous active tab"
     },
-    "next-tab": {
+    "nextActiveTab": {
       "suggested_key": {
         "default": "Ctrl+Shift+Right",
         "mac": "MacCtrl+Shift+Right",
