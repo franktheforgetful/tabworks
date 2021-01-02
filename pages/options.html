@@ -27,14 +27,10 @@
     color:gray;
   }
 
-  input {
-    margin-top: 0.3em;
-    float: right;
-    width: calc(100% - 300px);
-  }
   input:disabled {
     background-color: #dedede;
   }
+
   button {
     float: right;
     width: calc(100% - 300px);
@@ -62,22 +58,74 @@
     width:100%;
     clear:both;
   }
+  .ff_menu_item{
+    font-family: monospace;
+    font-style: italic;
+  }
+  table{
+
+    width:100%;
+  }
+  /* td{
+    border-style: solid;
+    border-color: pink;
+    background: green;
+  } */
+  td:first-child{
+    width: 30%;
+  }
+  input{
+    width:100%;
+  }
   </style>
 </head>
 
 <body>
 
-  <form>
+  <form id="optionsForm">
     <label for="maxActiveTabHistorySize">Active Tab History Size: </label><input type="text" id="maxActiveTabHistorySize" name="maxActiveTabHistorySize" value=""><br>
-    <label for="maxClosedTabHistorySize">Closed Tab History Size: </label><input type="text" id="maxClosedTabHistorySize" name="maxClosedTabHistorySize" value=""><br>
+    <!-- <label for="maxClosedTabHistorySize">Closed Tab History Size: </label><input type="text" id="maxClosedTabHistorySize" name="maxClosedTabHistorySize" value=""><br> -->
     <div class="section_title">Keyboard shortcuts</div>
-    <label for="previousActiveTabKey">Previous Active Tab Keyboard Shortcut: <br><span class='note'>On Macs, <span class="key">Ctrl</span> is interpreted as <span class="key">Command</span>, so if you actually need <span class="key">Ctrl</span>, specify <span class="key">MacCtrl</span></span> </label><input type="text" id="previousActiveTabKey" name="previousActiveTabKey" value="" disabled readonly><br>
-    <label for="nextActiveTabKey">Next Active Tab Keyboard Shortcut: </label><input type="text" id="nextActiveTabKey" name="nextActiveTabKey" value="" disabled readonly><br>
-    <div class="section_comments">Unfortunately Firfox does not yet allow customization of keyboard shortcuts (bug id: <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1303384">1303384</a>).</div><br>
-    <button type="submit">Save</button>
-  </form>
+    <p>Shortcuts for TabWorks and any other extension can be configured from the add-ons page (this page) by choosing on the ⚙️(Settings) menu <span class="ff_menu_item">Manage Extension Shortcuts</span> </p>
+    <!-- <label for="previousActiveTabKey">Previous Active Tab Keyboard Shortcut: <br><span class='note'>On Macs, <span class="key">Ctrl</span> is interpreted as <span class="key">Command</span>, so if you actually need <span class="key">Ctrl</span>, specify <span class="key">MacCtrl</span></span> </label><input type="text" id="previousActiveTabKey" name="previousActiveTabKey" value=""><br>
+    <label for="nextActiveTabKey">Next Active Tab Keyboard Shortcut: </label><input type="text" id="nextActiveTabKey" name="nextActiveTabKey" value="" ><br>
+    <div class="section_comments">Unfortunately Firfox does not yet allow customization of keyboard shortcuts (bug id: <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1303384">1303384</a>). -->
+  </div><br>
+  <div class="section_title">Website Groups</div>
+  <p>Configure groups of websites (eg:"Work", "Social", etc.) for quick tab closing. List the domain names comma separated.</p>
+  <table>
+    <tr>
+      <th>Group name</th>
+      <th>List of domains</th>
+    </tr>
+    <tr>
+      <td><input type="text" name="domainGroup0Name" id="domainGroup0Name" length="10" placeholder="work"></td>
+      <td><input type="text" name="domainGroup0" id="domainGroup0" length="100" placeholder="wordkdomain1.com, workdomain2.com"></td>
+    </tr>
+    <tr>
+      <td><input type="text" name="domainGroup1Name" id="domainGroup1Name" length="10" placeholder="social"></td>
+      <td><input type="text" name="domainGroup1" id="domainGroup1" length="100" placeholder="facebook.com, twitter.com, instagram.com, pinterest.com"></td>
+    </tr>
+    <tr>
+      <td><input type="text" name="domainGroup2Name" id="domainGroup2Name" length="10"></td>
+      <td><input type="text" name="domainGroup2" id="domainGroup2" length="100"></td>
+    </tr>
+    <tr>
+      <td><input type="text" name="domainGroup3Name" id="domainGroup3Name" length="10"></td>
+      <td><input type="text" name="domainGroup3" id="domainGroup3" length="100"></td>
+    </tr>
 
-  <script src="../options.js"></script>
+  </table>
+
+
+  <!-- <label for="previousActiveTabKey">Previous Active Tab Keyboard Shortcut: <br><span class='note'>On Macs, <span class="key">Ctrl</span> is interpreted as <span class="key">Command</span>, so if you actually need <span class="key">Ctrl</span>, specify <span class="key">MacCtrl</span></span> </label><input type="text" id="previousActiveTabKey" name="previousActiveTabKey" value=""><br>
+  <label for="nextActiveTabKey">Next Active Tab Keyboard Shortcut: </label><input type="text" id="nextActiveTabKey" name="nextActiveTabKey" value="" ><br>
+  <div class="section_comments">Unfortunately Firfox does not yet allow customization of keyboard shortcuts (bug id: <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1303384">1303384</a>). -->
+</div><br>
+<button type="submit">Save</button>
+</form>
+
+<script src="../options.js"></script>
 
 </body>
 

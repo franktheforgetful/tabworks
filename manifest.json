@@ -17,12 +17,19 @@
   "background": {
     "scripts": ["tabworks.js"]
   },
+  "browser_action": {
+    "browser_style": true,
+    "default_title": "Tabworks",
+    "default_popup": "/pages/menu.html"
+  },
 
   "permissions": [
     "tabs",
     "menus",
     "activeTab",
-    "storage"
+    "storage",
+    "<all_urls>",
+    "sessions"
   ],
   "options_ui": {
     "page": "pages/options.html"

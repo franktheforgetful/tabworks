@@ -1,4 +1,4 @@
-!<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html>
 <head>
@@ -7,14 +7,27 @@
 </head>
 
 <body>
-  <div id="popup-content">
-    <div class="button">Back</div>
-    <div class="button beast">Forward</div>
+  <div id="menu" class="menu">
+    <div id="previous_tab_btn" class="entry button" >◀️ Previous Tab</div>
+    <div id="next_tab_btn" class="entry button">▶️ Next Tab</div>
+    <div>
+      <span class="label">📶 Sort tabs by: </span><span id="sort_by_url" class="entry option_button">URL</span>
+      <span id="sort_by_access" class="entry option_button">Last Access time ⏱</span>
+    </div>
+      <div>
+        <span class="label">🗑 Close Tabs not Accessed for longer than ⏱: </span>
+        <span id="close_unaccessed_5_mins" class="option_button">5'</span>
+        <span id="close_unaccessed_15_mins" class="option_button">15'</span>
+        <span id="close_unaccessed_30_mins" class="option_button">30'</span>
+        <span id="close_unaccessed_60_mins" class="option_button">1h</span>
+        <span id="close_unaccessed_120_mins" class="option_button">2h</span>
+        <span id="close_unaccessed_240_mins" class="option_button">4h</span>
+      </div>
   </div>
   <div id="error-content" class="hidden">
 
   </div>
-  <!-- <script src="choose_beast.js"></script> -->
+  <script src="../menu.js"></script>
 </body>
 
 </html>

@@ -7,20 +7,54 @@
 //   sending.then(handleResponse, handleError);
 // }
 
-function handleResponse(message) {
-  console.log(`Message from the background script:  ${message.response}`);
-}
+// function handleResponse(message) {
+//   console.log(`Message from the background script:  ${message.response}`);
+// }
 
+//save options
 function saveOptions(e) {
+  alert("saveOptions");
   e.preventDefault();
   console.log("Saving preferences...");
+  var domainGroupName=[];
+  var domainGroup=[];
+
+  let i=0;
+  // while(document.querySelector("#domainGroup"+i+"Name") || i<4){
+  while(document.querySelector("#domainGroup"+i+"Name") ){
+    let dgName=document.querySelector("#domainGroup"+i+"Name").value;
+    let dgGroup=document.querySelector("#domainGroup"+i).value;
+    domainGroupName[i]=dgName;
+    domainGroup[i]=dgGroup;
+
+    i++;
+
+
+  }
+
+  // for(let i=0;i<4;i++){
+  //   domainGroupName[i]=document.querySelector("#domainGroup"+i+"Name").value;
+  //   domainGroup[i]=document.querySelector("#domainGroup"+i).value;
+  // }
 
   browser.storage.local.set({
     maxActiveTabHistorySize: document.querySelector("#maxActiveTabHistorySize").value,
-    maxClosedTabHistorySize: document.querySelector("#maxClosedTabHistorySize").value,
-    previousActiveTabKey:document.querySelector("#previousActiveTabKey").value,
-    nextActiveTabKey: document.querySelector("#nextActiveTabKey").value
+    // maxClosedTabHistorySize: document.querySelector("#maxClosedTabHistorySize").value,
+    // previousActiveTabKey:document.querySelector("#previousActiveTabKey").value,
+    // nextActiveTabKey: document.querySelector("#nextActiveTabKey").value,
+    domainGroupName: domainGroupName,
+    domainGroup: domainGroup
+
   });
+
+  // browser.commands.update({
+  //   name: previousActiveTab,
+  //   shortcut: document.querySelector("#previousActiveTabKey").value
+  // });
+  // browser.commands.update({
+  //   name: nextActiveTab,
+  //   shortcut: document.querySelector("#nextActiveTabKey").value
+  // });
 
 
 
@@ -31,7 +65,7 @@ function saveOptions(e) {
 
 var defaults={
   maxActiveTabHistorySize:100,
-  maxClosedTabHistorySize:10,
+  // maxClosedTabHistorySize:10,
   previousActiveTabKey:"MacCtrl+Shift+Left",
   nextActiveTabKey: "MacCtrl+Shift+Right"
 };
@@ -50,25 +84,44 @@ function updateDefaultsForPlatform(){
 
 }
 
+//loads saved opetions
 function restoreOptions() {
 
-  function setCurrentChoice(result) {
-    console.log("loaded options:");
-    console.log(result);
-    document.querySelector("#maxActiveTabHistorySize").value = result.maxActiveTabHistorySize || defaults.maxActiveTabHistorySize;
-    document.querySelector("#maxClosedTabHistorySize").value = result.maxClosedTabHistorySize || defaults.maxClosedTabHistorySize;
-    document.querySelector("#previousActiveTabKey").value = result.previousActiveTabKey || "MacCtrl+Shift+Left";
-    document.querySelector("#nextActiveTabKey").value = result.nextActiveTabKey || "MacCtrl+Shift+Right";
-
-  }
-
-  function onError(error) {
-    console.log(`Error: ${error}`);
-  }
-
   var getting = browser.storage.local.get();
-  getting.then(setCurrentChoice, onError);
+  getting.then(setCurrentChoice, onRestoreError);
+}
+function setCurrentChoice(result) {
+  console.log("loaded options:");
+  console.log(result);
+  document.querySelector("#maxActiveTabHistorySize").value = result.maxActiveTabHistorySize || defaults.maxActiveTabHistorySize;
+  // document.querySelector("#maxClosedTabHistorySize").value = result.maxClosedTabHistorySize || defaults.maxClosedTabHistorySize;
+  // document.querySelector("#previousActiveTabKey").value = result.previousActiveTabKey || "MacCtrl+Shift+Left";
+  // document.querySelector("#nextActiveTabKey").value = result.nextActiveTabKey || "MacCtrl+Shift+Right";
+  if(result.domainGroupName && result.domainGroup){
+    for(let i=0;i<result.domainGroupName.length;i++){
+      // document.querySelector("#domainGroup"+i+"Name").value = result["domainGroup"+i+"Name"];
+      document.querySelector("#domainGroup"+i+"Name").value =result.domainGroupName[i];
+      document.querySelector("#domainGroup"+i).value =result.domainGroup[i];
+    }
+
+  }else{
+    console.log("Did not find any saved domain groups.");
+  }
+
+  // browser.commands.update({
+  //   name: previousActiveTab,
+  //   shortcut: document.querySelector("#previousActiveTabKey").value
+  // });
+  // browser.commands.update({
+  //   name: nextActiveTab,
+  //   shortcut: document.querySelector("#nextActiveTabKey").value
+  // });
+
+}
+
+function onRestoreError(error) {
+  console.log(`Error: ${error}`);
 }
 
 document.addEventListener("DOMContentLoaded", restoreOptions);
-document.querySelector("form").addEventListener("submit", saveOptions);
+document.querySelector("#optionsForm").addEventListener("submit", saveOptions);
