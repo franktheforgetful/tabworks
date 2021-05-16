@@ -41,10 +41,10 @@ var maxActiveTabHistorySize=100;
 var activeTabIndexOnHistory=-1;
 var justUsedNavButton=false;
 var activeTabUrl="";
-function tabGroup(name, tabList){
-  this.name=name;
-  this.tabTlist=tabList;
-}
+// function tabGroup(name, tabList){
+//   this.name=name;
+//   this.tabTlist=tabList;
+// }
 // var tabGroup1=new tabGroup("social",["facebook.com","twitter.com", "instagram.com"]);
 // var tabGroup2=new tabGroup("shopping",["amazon.it", "amazon.de", "amazon.fr","ebay.com","bol.com"]);
 // var tabGroups=[tabGroup1,tabGroup2];
@@ -52,8 +52,6 @@ loadSavedOptions();
 
 querying = browser.tabs.query({currentWindow: true, active: true});
 querying.then(startActiveTabHistoryTracking);
-
-
 
 
 function onError(error) {
@@ -119,12 +117,31 @@ function createMenus(){
     contexts: ["tab"]
   }, createCloseByGroupMenus);
 
+  function test(sss){
+    debugLog("onclick from menu for closing tabgroup");
+    debugLog(this);
+    // alert("test");
+  }
+
   function createCloseByGroupMenus(){
-    for(i=0; i<domainGroupName.length;i++){
+    // for(i=0; i<domainGroupName.length;i++){
+    //   browser.menus.create({
+    //     id: "close_by_group"+i,
+    //     parentId:"close_tabs_by_group_container",
+    //     title: domainGroupName[i],
+    //     enabled:true,
+    //     contexts: ["tab"]
+    //   }, onCreated);
+    //
+    // }
+    for(let i=0; i<newDomainGroup.length;i++){
       browser.menus.create({
         id: "close_by_group"+i,
         parentId:"close_tabs_by_group_container",
-        title: domainGroupName[i],
+        title: newDomainGroup[i].name,
+        onclick:function(){
+          closeByDomainGroup(i);
+        },
         enabled:true,
         contexts: ["tab"]
       }, onCreated);
@@ -218,11 +235,23 @@ function createMenus(){
     }, onCreated);
   }
 
+  // browser.menus.create({
+  //   id: "undo_close",
+  //   title: "↩️ Reopen last closed Tab",
+  //   enabled:false,
+  //   contexts: ["tab"]
+  // }, onCreated);
+
+  //creating the close by hostname menu entry
   browser.menus.create({
-    id: "undo_close",
-    title: "↩️ Reopen last closed Tab",
-    enabled:false,
-    contexts: ["tab"]
+    id: "open_settings",
+    title: "⚙ Settings ...",
+    enabled:true,
+    contexts: ["all","tab"],
+    onclick:function(){
+      var opening = browser.runtime.openOptionsPage();
+      opening.then(function(){console.log("Opened Settings")}, function(){console.log("Error opening Settings")});
+    },
   }, onCreated);
 }
 
@@ -360,6 +389,20 @@ function closeByDomain(info,tab){
   var querying = browser.tabs.query({url: "*://*."+domain+"/*"});
 
   querying.then(closeTabs,onError);
+}
+
+function closeByDomainGroup(i){
+
+  console.log("closeByDomainGroup("+i+")");
+  var suffix="*";
+  for(j=0;j<newDomainGroup[i].tabList.length;j++){
+    console.log("Gonna close all tabs on: '"+ newDomainGroup[i].tabList[j]+"'");
+    var querying = browser.tabs.query({url: "*://*."+newDomainGroup[i].tabList[j]+"/*"});
+
+    querying.then(closeTabs,onError);
+  }
+
+
 }
 
 function extractFqdn(url){
@@ -636,9 +679,23 @@ function loadSavedOptions() {
     maxActiveTabHistorySize = result.maxActiveTabHistorySize || defaults.maxActiveTabHistorySize;
     // maxClosedTabHistorySize = result.maxClosedTabHistorySize || defaults.maxClosedTabHistorySize;
 
-    if(result.domainGroupName && result.domainGroup){
+    // if(result.domainGroupName && result.domainGroup){
+    //   domainGroupName=result.domainGroupName;
+    //   domainGroup=result.domainGroup;
+    //   // for(let i=0;i<result.domainGroupName.length;i++){
+    //   // document.querySelector("#domainGroup"+i+"Name").value = result["domainGroup"+i+"Name"];
+    //   // document.querySelector("#domainGroup"+i+"Name").value =result.domainGroupName[i];
+    //   // document.querySelector("#domainGroup"+i).value =result.domainGroup[i];
+    //   // }
+    //
+    // }else{
+    //   console.log("Did not find any saved domain groups.");
+    // }
+
+    if(result.newDomainGroup){
       domainGroupName=result.domainGroupName;
       domainGroup=result.domainGroup;
+      newDomainGroup=result.newDomainGroup;
       // for(let i=0;i<result.domainGroupName.length;i++){
       // document.querySelector("#domainGroup"+i+"Name").value = result["domainGroup"+i+"Name"];
       // document.querySelector("#domainGroup"+i+"Name").value =result.domainGroupName[i];
@@ -689,6 +746,9 @@ browser.menus.onClicked.addListener(function(info, tab) {
     case "close_domain":
     closeByDomain(info,tab);
     break;
+    // case "close_domain_group":
+    // closeByDomainGroup(info,tab);
+    // break;
     case "sort_by_url":
     sortTabsByUrlClicked(info,tab);
     break;
