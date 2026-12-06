@@ -33,21 +33,12 @@ function saveOptions(e) {
 
       let dgGroup=document.querySelector("#domainGroup"+i).value;
 
-      newDomainGroup[i]=new tabGroup(dgName,dgGroup.split(",").map(function(s){return trim(s);}));
+      newDomainGroup.push(new tabGroup(dgName,dgGroup.split(",").map(function(s){return s.trim();})));
       console.log("newDomainGroup: ");
       console.log(newDomainGroup);
-
     }
-
-    // domainGroupName[i]=dgName;
-    // domainGroup[i]=dgGroup;
-
-
     i++;
-
-
   }
-
   // for(let i=0;i<4;i++){
   //   domainGroupName[i]=document.querySelector("#domainGroup"+i+"Name").value;
   //   domainGroup[i]=document.querySelector("#domainGroup"+i).value;
@@ -127,18 +118,26 @@ function setCurrentChoice(result) {
   //   console.log("Did not find any saved domain groups.");
   // }
 
-  if(result.newDomainGroup){
+  if (Array.isArray(result.newDomainGroup)) {
     console.log("newDomainGroup:");
     console.log(result.newDomainGroup);
-    for(let i=0;i<result.newDomainGroup.length;i++){
+    for (let i = 0; i < result.newDomainGroup.length; i++) {
+      const group = result.newDomainGroup[i];
+      const nameInput = document.querySelector("#domainGroup" + i + "Name");
+      const listInput = document.querySelector("#domainGroup" + i);
+
+      // Skip undefined/sparse entries or missing inputs safely.
+      if (!group || !nameInput || !listInput) {
+        continue;
+      }
 
       // document.querySelector("#domainGroup"+i+"Name").value =result.domainGroupName[i];
       // document.querySelector("#domainGroup"+i).value =result.domainGroup[i];
-      document.querySelector("#domainGroup"+i+"Name").value =result.newDomainGroup[i].name;
-      document.querySelector("#domainGroup"+i).value =result.newDomainGroup[i].tabList;
+      nameInput.value = group.name || "";
+      listInput.value = Array.isArray(group.tabList) ? group.tabList.join(", ") : (group.tabList || "");
     }
 
-  }else{
+  } else {
     console.log("Did not find any saved domain groups.");
   }
 
