@@ -8,9 +8,9 @@
     "64": "/media/if_stop.png"
   },
 
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
-      "strict_min_version": "54.0a1"
+      "strict_min_version": "55.0"
     }
   },
 
@@ -20,6 +20,9 @@
   "browser_action": {
     "browser_style": true,
     "default_title": "Tabworks",
+    "default_icon": {
+      "64": "/media/if_stop.png"
+    },
     "default_popup": "/pages/menu.html"
   },
 

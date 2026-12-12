@@ -1,4 +1,5 @@
 //jshint esversion: 6
+"use strict";
 // document.getElementById("previous_tab_btn").style="background:red;"; //this works
 // document.getElementById("previous_tab_btn").onmouseover="test();"; this does not work due to security restrictions
 

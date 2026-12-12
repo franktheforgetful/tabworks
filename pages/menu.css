@@ -3,35 +3,57 @@
 }
 
 html, body {
-  /* width: 10em; */
+  margin: 0;
 }
 
-
-.menu div.entry{
-  margin: auto;
-  padding-left: 0.5em;
-  padding-right: 0.5em;
-  /* background-color: lightGray; */
-
+.menu {
+  padding: 0.5em;
 }
 
-.label{
-  margin-left: 0.5em;
+.row {
+  margin-top: 0.25em;
 }
 
-.button{
-
+.menu .entry {
+  margin: 0;
 }
-.option_button{
-  border-width: 1px;
+
+.label {
+  margin-left: 0.25em;
+}
+
+.button,
+.option_button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.2em 0;
+  padding: 0.3em 0.5em;
+  border: 1px solid #b5b5b5;
   border-radius: 3px;
-  border-style: outset;
-  background-color:AliceBlue;
-  padding-left: 0.5em;
-  padding-right: 0.5em;
+  background-color: #f6f6f6;
 }
 
-/* .menu{
-  width:300px;
-  height:50px;
-} */
+.option_button {
+  border: 1px outset #b5b5b5;
+  border-radius: 3px;
+  background-color: AliceBlue;
+  padding: 0.2em 0.5em;
+}
+
+.button:hover,
+.option_button:hover {
+  background-color: #e8eef7;
+}
+
+.button:focus,
+.option_button:focus {
+  outline: 2px solid #0a84ff;
+  outline-offset: 1px;
+}

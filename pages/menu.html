@@ -8,24 +8,22 @@
 
 <body>
   <div id="menu" class="menu">
-    <div id="previous_tab_btn" class="entry button" >◀️ Previous Tab</div>
-    <div id="next_tab_btn" class="entry button">▶️ Next Tab</div>
-    <div>
-      <span class="label">📶 Sort tabs by: </span><span id="sort_by_url" class="entry option_button">URL</span>
-      <span id="sort_by_access" class="entry option_button">Last Access time ⏱</span>
+    <button id="previous_tab_btn" class="entry button" type="button">◀️ Previous Tab</button>
+    <button id="next_tab_btn" class="entry button" type="button">▶️ Next Tab</button>
+    <div class="row">
+      <span class="label">📶 Sort tabs by: </span>
+      <button id="sort_by_url" class="entry option_button" type="button">URL</button>
+      <button id="sort_by_access" class="entry option_button" type="button">Last Access time ⏱</button>
     </div>
-      <div>
-        <span class="label">🗑 Close Tabs not Accessed for longer than ⏱: </span>
-        <span id="close_unaccessed_5_mins" class="option_button">5'</span>
-        <span id="close_unaccessed_15_mins" class="option_button">15'</span>
-        <span id="close_unaccessed_30_mins" class="option_button">30'</span>
-        <span id="close_unaccessed_60_mins" class="option_button">1h</span>
-        <span id="close_unaccessed_120_mins" class="option_button">2h</span>
-        <span id="close_unaccessed_240_mins" class="option_button">4h</span>
-      </div>
-  </div>
-  <div id="error-content" class="hidden">
-
+    <div class="row">
+      <span class="label">🗑 Close Tabs not Accessed for longer than ⏱: </span>
+      <button id="close_unaccessed_5_mins" class="option_button" type="button">5'</button>
+      <button id="close_unaccessed_15_mins" class="option_button" type="button">15'</button>
+      <button id="close_unaccessed_30_mins" class="option_button" type="button">30'</button>
+      <button id="close_unaccessed_60_mins" class="option_button" type="button">1h</button>
+      <button id="close_unaccessed_120_mins" class="option_button" type="button">2h</button>
+      <button id="close_unaccessed_240_mins" class="option_button" type="button">4h</button>
+    </div>
   </div>
   <script src="../menu.js"></script>
 </body>
