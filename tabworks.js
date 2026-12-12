@@ -17,6 +17,7 @@ let protectedTabUrls = new Map();
 let protectedTabsLoaded = false;
 let newDomainGroup = [];
 let menusInitialized = false;
+let shortcutMenusCreated = false;
 let maxActiveTabHistorySize = 100;
 let activeTabIndexOnHistory = -1;
 let justUsedNavButton = false;
@@ -66,29 +67,57 @@ function startActiveTabHistoryTracking(tabs) {
     .catch(onError);
 }
 
+function getPrevNextMenuTitles(commands) {
+  const previousCommand = commands.find(command => command.name === "previousActiveTab");
+  const nextCommand = commands.find(command => command.name === "nextActiveTab");
+  const previousShortcut = previousCommand ? prettifyShortcutString(previousCommand.shortcut) : "";
+  const nextShortcut = nextCommand ? prettifyShortcutString(nextCommand.shortcut) : "";
+
+  return {
+    previous: "◀️ Previous Tab" + (previousShortcut ? " (" + previousShortcut + ")" : ""),
+    next: "▶️ Next Tab" + (nextShortcut ? " (" + nextShortcut + ")" : "")
+  };
+}
+
 function createPrevAndNextTabMenus(commands) {
   if (!Array.isArray(commands)) {
     return;
   }
-  const previousCommand = commands.find(command => command.name === "previousActiveTab");
-  const nextCommand = commands.find(command => command.name === "nextActiveTab");
-
-  const previousShortcut = previousCommand ? prettifyShortcutString(previousCommand.shortcut) : "";
-  const nextShortcut = nextCommand ? prettifyShortcutString(nextCommand.shortcut) : "";
+  const titles = getPrevNextMenuTitles(commands);
 
   browser.menus.create({
     id: "previous",
-    title: "◀️ Previous Tab" + (previousShortcut ? " (" + previousShortcut + ")" : ""),
+    title: titles.previous,
     enabled: false,
     contexts: ["all", "tab"]
   }, onCreated);
 
   browser.menus.create({
     id: "next",
-    title: "▶️ Next Tab" + (nextShortcut ? " (" + nextShortcut + ")" : ""),
+    title: titles.next,
     enabled: false,
     contexts: ["all", "tab"]
   }, onCreated);
+
+  shortcutMenusCreated = true;
+}
+
+// Keep the displayed shortcut labels in sync when the user changes them in
+// Firefox's built-in Manage Extension Shortcuts UI.
+function refreshPrevNextMenuTitles() {
+  if (!shortcutMenusCreated) {
+    return;
+  }
+  browser.commands.getAll().then(function (commands) {
+    if (!Array.isArray(commands)) {
+      return;
+    }
+    const titles = getPrevNextMenuTitles(commands);
+    return Promise.all([
+      browser.menus.update("previous", { title: titles.previous }),
+      browser.menus.update("next", { title: titles.next })
+    ]);
+  }).catch(onError);
 }
 
 function createMenus() {
@@ -627,6 +656,10 @@ function loadSavedOptions() {
 
 browser.tabs.onRemoved.addListener(handleRemoved);
 browser.tabs.onActivated.addListener(handleActivated);
+
+if (browser.commands.onChanged) {
+  browser.commands.onChanged.addListener(refreshPrevNextMenuTitles);
+}
 
 // menu click handler
 browser.menus.onClicked.addListener(function (info, tab) {

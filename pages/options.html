@@ -106,6 +106,17 @@
   .save-status{
     color: #2e7d32;
   }
+  .shortcut-list{
+    margin: 0.5em 0;
+    padding-left: 1.5em;
+  }
+  .shortcut-value{
+    font-family: monospace;
+  }
+  #manageShortcutsBtn{
+    width: auto;
+    padding: 0.3em 0.8em;
+  }
   </style>
 </head>
 
@@ -115,7 +126,14 @@
     <label for="maxActiveTabHistorySize">Active Tab History Size: </label><input type="number" min="1" step="1" id="maxActiveTabHistorySize" name="maxActiveTabHistorySize" value=""><br>
 
     <div class="section_title">Keyboard shortcuts</div>
-    <p>Shortcuts for TabWorks and any other extension can be configured from the add-ons page (this page) by choosing on the ⚙️(Settings) menu <span class="ff_menu_item">Manage Extension Shortcuts</span></p>
+    <p>Firefox manages extension shortcuts in the add-ons page. Use the button below to open the shortcut editor.</p>
+    <p><button type="button" id="manageShortcutsBtn">Manage Extension Shortcuts…</button></p>
+    <p id="shortcutStatus" class="note" role="status"></p>
+    <ul class="shortcut-list">
+      <li>Previous tab: <span id="previousShortcutValue" class="shortcut-value">Loading…</span></li>
+      <li>Next tab: <span id="nextShortcutValue" class="shortcut-value">Loading…</span></li>
+    </ul>
+    <p class="note">If the button is unavailable, open <span class="ff_menu_item">about:addons</span>, choose ⚙️ → <span class="ff_menu_item">Manage Extension Shortcuts</span>.</p>
 
     <div class="section_title">Website Groups</div>
     <p>Configure groups of websites (eg "Work", "Social", etc.) for quick tab closing. List the domain names comma separated.</p>

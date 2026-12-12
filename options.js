@@ -27,6 +27,12 @@ function init() {
   });
 
   document.querySelector("#optionsForm").addEventListener("submit", saveOptions);
+  document.querySelector("#manageShortcutsBtn").addEventListener("click", openShortcutSettings);
+
+  refreshShortcutDisplay();
+  if (browser.commands.onChanged) {
+    browser.commands.onChanged.addListener(refreshShortcutDisplay);
+  }
 
   restoreOptions();
 }
@@ -90,6 +96,51 @@ function showStatus(message) {
   window.setTimeout(function () {
     status.textContent = "";
   }, 2000);
+}
+
+function showShortcutStatus(message) {
+  document.querySelector("#shortcutStatus").textContent = message;
+}
+
+function findCommand(commands, name) {
+  return commands.find(function (command) {
+    return command.name === name;
+  });
+}
+
+function refreshShortcutDisplay() {
+  browser.commands.getAll().then(function (commands) {
+    var previousCommand = findCommand(commands, "previousActiveTab");
+    var nextCommand = findCommand(commands, "nextActiveTab");
+
+    document.querySelector("#previousShortcutValue").textContent =
+      previousCommand && previousCommand.shortcut ? previousCommand.shortcut : "Not set";
+    document.querySelector("#nextShortcutValue").textContent =
+      nextCommand && nextCommand.shortcut ? nextCommand.shortcut : "Not set";
+    showShortcutStatus("");
+  }, function (error) {
+    showShortcutStatus("Could not read shortcuts: " + error);
+  });
+}
+
+function openShortcutSettings() {
+  showShortcutStatus("");
+
+  if (typeof browser.commands.openShortcutSettings !== "function") {
+    showShortcutStatus("Open about:addons and use the gear menu → Manage Extension Shortcuts.");
+    return;
+  }
+
+  try {
+    var opening = browser.commands.openShortcutSettings();
+    if (opening && typeof opening.then === "function") {
+      opening.catch(function (error) {
+        showShortcutStatus("Could not open shortcut settings: " + error);
+      });
+    }
+  } catch (error) {
+    showShortcutStatus("Could not open shortcut settings: " + error);
+  }
 }
 
 function collectGroups() {
