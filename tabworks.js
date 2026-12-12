@@ -20,7 +20,8 @@ let menusInitialized = false;
 let shortcutMenusCreated = false;
 let maxActiveTabHistorySize = 100;
 let activeTabIndexOnHistory = -1;
-let justUsedNavButton = false;
+let navigationInProgress = false;
+const pendingNavigationTabIds = new Set();
 let platformOS = "NOT_LOADED";
 
 loadSavedOptions();
@@ -248,8 +249,15 @@ function onGotActiveTab(tabInfo) {
     return;
   }
 
-  if (justUsedNavButton) {
-    justUsedNavButton = false;
+  if (pendingNavigationTabIds.delete(tabInfo.id)) {
+    // This activation was caused by Previous/Next; keep the history cursor.
+  } else if (
+    activeTabHistory[activeTabIndexOnHistory] &&
+    activeTabHistory[activeTabIndexOnHistory].id === tabInfo.id
+  ) {
+    // Some browsers report a window-focus change as an activation of the
+    // already-current tab. Refresh its data without adding a duplicate entry.
+    activeTabHistory[activeTabIndexOnHistory] = tabInfo;
   } else {
     if (activeTabIndexOnHistory < activeTabHistory.length - 1) {
       // not the last element
@@ -309,45 +317,62 @@ function onCreated() {
 }
 
 function activatePreviousTab() {
-  debugLog("activatePreviousTab!");
-  if (activeTabIndexOnHistory <= 0 || activeTabHistory.length === 0) {
-    return;
-  }
-  justUsedNavButton = true;
-
-  const previousTabIdIndex = activeTabIndexOnHistory - 1;
-  const previousTab = activeTabHistory[previousTabIdIndex];
-  const currentTab = activeTabHistory[activeTabIndexOnHistory];
-  if (!previousTab || !currentTab) {
-    return;
-  }
-
-  if (previousTab.windowId !== currentTab.windowId) {
-    browser.windows.update(previousTab.windowId, { focused: true });
-  }
-  browser.tabs.update(previousTab.id, { active: true }).then(null, onError);
-  activeTabIndexOnHistory = previousTabIdIndex;
+  navigateHistory(-1).catch(onError);
 }
 
 function activateNextTab() {
-  debugLog("activateNextTab!");
-  if (activeTabIndexOnHistory < 0 || activeTabIndexOnHistory >= activeTabHistory.length - 1) {
-    return;
-  }
-  justUsedNavButton = true;
+  navigateHistory(1).catch(onError);
+}
 
-  const nextTabIdIndex = activeTabIndexOnHistory + 1;
-  const nextTab = activeTabHistory[nextTabIdIndex];
-  const currentTab = activeTabHistory[activeTabIndexOnHistory];
-  if (!nextTab || !currentTab) {
+async function navigateHistory(offset) {
+  if (navigationInProgress) {
     return;
   }
 
-  if (nextTab.windowId !== currentTab.windowId) {
-    browser.windows.update(nextTab.windowId, { focused: true });
+  const targetIndex = activeTabIndexOnHistory + offset;
+  if (targetIndex < 0 || targetIndex >= activeTabHistory.length) {
+    return;
   }
-  browser.tabs.update(nextTab.id, { active: true }).then(null, onError);
-  activeTabIndexOnHistory = nextTabIdIndex;
+
+  const target = activeTabHistory[targetIndex];
+  if (!target || typeof target.id !== "number") {
+    return;
+  }
+
+  navigationInProgress = true;
+  let targetTabId = target.id;
+
+  try {
+    // Re-read the tab because it may have moved to another window since it
+    // was recorded in the history.
+    const targetTab = await browser.tabs.get(targetTabId);
+    if (!targetTab || typeof targetTab.id !== "number") {
+      throw new Error("Navigation target tab is no longer available");
+    }
+    targetTabId = targetTab.id;
+    target.windowId = targetTab.windowId;
+
+    // Focus failures should not prevent activating the tab.
+    await browser.windows.update(targetTab.windowId, { focused: true }).catch(onError);
+
+    if (!targetTab.active) {
+      pendingNavigationTabIds.add(targetTabId);
+      try {
+        await browser.tabs.update(targetTabId, { active: true });
+      } catch (error) {
+        pendingNavigationTabIds.delete(targetTabId);
+        throw error;
+      }
+    }
+
+    activeTabIndexOnHistory = targetIndex;
+    updatePrevNextMenuState();
+  } catch (error) {
+    pendingNavigationTabIds.delete(targetTabId);
+    onError(error);
+  } finally {
+    navigationInProgress = false;
+  }
 }
 
 function closeByHost(info, tab) {
