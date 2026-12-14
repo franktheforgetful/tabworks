@@ -130,7 +130,7 @@ web-ext run
 
 ## Known limitations
 
-- TabWorks is currently **Manifest V2** and requires Firefox **55 or newer**.
+- TabWorks is currently **Manifest V2** and requires Firefox **137 or newer** (for the native shortcut-settings API).
 - Domain extraction uses the final two labels of the hostname, so multi-part suffixes such as `co.uk` and `github.io` can be grouped incorrectly.
 - Protected-tab restoration matches recently closed tabs by URL when possible, then falls back to the most recent closed tab.
 - The 🛡 title marker only works on pages where Firefox allows extension script injection.

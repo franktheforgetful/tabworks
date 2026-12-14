@@ -10,7 +10,13 @@
 
   "browser_specific_settings": {
     "gecko": {
-      "strict_min_version": "55.0"
+      "id": "{d6acd9d7-a0c6-4735-aa69-5afb9cbfba68}",
+      "strict_min_version": "137.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
 
