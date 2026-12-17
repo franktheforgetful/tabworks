@@ -381,7 +381,9 @@ function closeByHost(info, tab) {
   }
   const hostname = extractFqdn(tab.url);
   debugLog("hostname: " + hostname);
-  browser.tabs.query({ url: "*://" + hostname + "/*" }).then(closeTabs, onError);
+  browser.tabs.query({ url: "*://" + hostname + "/*" }).then(function (tabs) {
+    closeTabs(tabs, { includeActive: true });
+  }, onError);
 }
 
 function closeByDomain(info, tab) {
@@ -390,7 +392,9 @@ function closeByDomain(info, tab) {
   }
   const domain = extractDomain(tab.url);
   debugLog("domain: " + domain);
-  browser.tabs.query({ url: "*://*." + domain + "/*" }).then(closeTabs, onError);
+  browser.tabs.query({ url: "*://*." + domain + "/*" }).then(function (tabs) {
+    closeTabs(tabs, { includeActive: true });
+  }, onError);
 }
 
 function closeByDomainGroup(i) {
@@ -406,7 +410,9 @@ function closeByDomainGroup(i) {
       return;
     }
     debugLog("Gonna close all tabs on: '" + trimmed + "'");
-    browser.tabs.query({ url: "*://*." + trimmed + "/*" }).then(closeTabs, onError);
+    browser.tabs.query({ url: "*://*." + trimmed + "/*" }).then(function (tabs) {
+      closeTabs(tabs, { includeActive: true });
+    }, onError);
   });
 }
 
@@ -503,17 +509,18 @@ function handleRemoved(tabId, removeInfo) {
   updatePrevNextMenuState();
 }
 
-function closeTabs(tabs) {
+function closeTabs(tabs, options) {
   debugLog("closeTabs: ");
   debugLog(tabs);
   if (!tabs || tabs.length === 0) {
     return;
   }
+  const includeActive = !!(options && options.includeActive);
   const ids = tabs
     .filter(tab =>
       tab &&
       typeof tab.id === "number" &&
-      !tab.active &&
+      (includeActive || !tab.active) &&
       !tab.pinned &&
       !protectedTabs.includes(tab.id)
     )

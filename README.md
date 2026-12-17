@@ -82,7 +82,9 @@ Protect a tab from bulk-close actions:
 
 ### Safety behavior
 
-- Bulk tab closing never closes the active tab, pinned tabs, or protected tabs.
+- Pinned and protected tabs are never closed by bulk actions.
+- The “not accessed for longer than…” cleanup also skips the active tab.
+- “Close all tabs like this” (hostname/domain) and website-group close actions include matching active tabs.
 - Sorting excludes pinned tabs, since moving pinned tabs can fail.
 - The Previous/Next history adjusts when tabs are closed.
 - Invalid history size values fall back to the default instead of breaking the extension.
