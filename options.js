@@ -118,11 +118,14 @@ function refreshShortcutDisplay() {
   browser.commands.getAll().then(function (commands) {
     var previousCommand = findCommand(commands, "previousActiveTab");
     var nextCommand = findCommand(commands, "nextActiveTab");
+    var audibleCommand = findCommand(commands, "nextAudibleTab");
 
     document.querySelector("#previousShortcutValue").textContent =
       previousCommand && previousCommand.shortcut ? previousCommand.shortcut : "Not set";
     document.querySelector("#nextShortcutValue").textContent =
       nextCommand && nextCommand.shortcut ? nextCommand.shortcut : "Not set";
+    document.querySelector("#nextAudibleShortcutValue").textContent =
+      audibleCommand && audibleCommand.shortcut ? audibleCommand.shortcut : "Not set";
     showShortcutStatus("");
   }, function (error) {
     showShortcutStatus("Could not read shortcuts: " + error);

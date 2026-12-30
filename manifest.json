@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "tabworks",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Does stuff with tabs",
 
   "icons": {
@@ -61,6 +61,13 @@
         "windows":"Ctrl+Shift+Right"
       },
       "description": "Go to the next active tab"
+    },
+    "nextAudibleTab": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "MacCtrl+Shift+S"
+      },
+      "description": "Activate the next tab playing sound"
     }
   }
 }

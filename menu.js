@@ -19,6 +19,11 @@ document.addEventListener("click", (e) => {
       command: "nextActiveTab"
     });
     break;
+    case "next_audible_tab_btn":
+    browser.runtime.sendMessage( {
+      command: "nextAudibleTab"
+    });
+    break;
     case "sort_by_url":
     browser.runtime.sendMessage( {
       command: "sort_by_url"

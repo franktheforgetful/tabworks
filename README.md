@@ -18,12 +18,22 @@ TabWorks keeps a history of recently activated tabs and lets you move backward a
 - Tabs that were closed are removed from the history automatically.
 - Rapid repeated navigation is serialized so history order cannot be corrupted.
 
+### Jump to the next audible tab
+
+When one or two tabs are playing sound among many open tabs, **🔊 Next Audible Tab** activates the next tab that is currently producing sound:
+
+- **🔊 Next Audible Tab** — `Alt+Shift+S` by default (`MacCtrl+Shift+S` on macOS).
+- Cycles through all audible tabs, preferring those in the current window first, then other windows.
+- Focuses the target window if needed.
+- Muted tabs are ignored; if no tab is playing sound, nothing happens.
+- Available from the toolbar popup, the tab context menu, and as a customizable keyboard command.
+
 ### Customize shortcuts with Firefox
 
 Keyboard shortcuts are managed by Firefox itself, so shortcut conflicts are handled natively:
 
 - The options page has a **Manage Extension Shortcuts…** button.
-- Current Previous/Next shortcuts are displayed there and refresh when changed.
+- Current shortcuts are displayed there and refresh when changed.
 - Context-menu shortcut labels update immediately after a shortcut change.
 - If the shortcut editor API is unavailable, the options page offers `about:addons` instructions instead.
 
@@ -34,6 +44,7 @@ Firefox still reserves some of its own shortcuts; extensions cannot override tho
 Click the toolbar button to:
 
 - Go to the **Previous Tab** or **Next Tab**.
+- Jump to the **🔊 Next Audible Tab**.
 - Sort unpinned tabs in the current window by:
   - **URL**
   - **Last access time**
@@ -49,6 +60,7 @@ Click the toolbar button to:
 
 Right-click a tab to:
 
+- **🔊 Next Audible Tab** — activate the next tab playing sound.
 - **Sort Tabs by URL** or **last Access Time**.
 - **Close all tabs on the same hostname**.
 - **Close all tabs on the same domain** (for example, every subdomain of `example.com`).
@@ -76,7 +88,7 @@ Protect a tab from bulk-close actions:
 
 - Protected tabs are skipped by every "close tabs" action.
 - Active and pinned tabs are also skipped by bulk-close actions.
-- Protected-tab IDs are saved in extension storage, so protection survives background/extension reloads.
+- Protected-tab metadata is saved in extension storage, so protection survives background/extension reloads.
 - If a protected tab is closed, TabWorks attempts to restore it and re-protect it.
 - Where Firefox permits script injection, the tab title is prefixed with 🛡.
 
@@ -123,7 +135,7 @@ web-ext run
 
 | Permission | Why TabWorks needs it |
 |------------|-----------------------|
-| `tabs` | Read tab URLs/activity and activate, move, or close tabs |
+| `tabs` | Read tab URLs/activity (including audio playback) and activate, move, or close tabs |
 | `menus` | Build the tab context menu and its submenus |
 | `activeTab` | Act on the tab the user is interacting with |
 | `storage` | Save options, website groups, and protected-tab IDs |
@@ -134,7 +146,7 @@ web-ext run
 
 - TabWorks is currently **Manifest V2** and requires Firefox **137 or newer** (for the native shortcut-settings API).
 - Domain extraction uses the final two labels of the hostname, so multi-part suffixes such as `co.uk` and `github.io` can be grouped incorrectly.
-- Protected-tab restoration matches recently closed tabs by URL when possible, then falls back to the most recent closed tab.
+- Protected-tab restoration only restores a recently closed tab when it can be confidently identified; ambiguous matches are skipped.
 - The 🛡 title marker only works on pages where Firefox allows extension script injection.
 - Extensions cannot override Firefox's reserved built-in shortcuts.
 

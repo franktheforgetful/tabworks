@@ -71,27 +71,30 @@ function startActiveTabHistoryTracking(tabs) {
       platformOS = result.os;
       return browser.commands.getAll();
     })
-    .then(createPrevAndNextTabMenus)
+    .then(createNavigationMenus)
     .catch(onError);
 }
 
-function getPrevNextMenuTitles(commands) {
+function getNavigationMenuTitles(commands) {
   const previousCommand = commands.find(command => command.name === "previousActiveTab");
   const nextCommand = commands.find(command => command.name === "nextActiveTab");
+  const audibleCommand = commands.find(command => command.name === "nextAudibleTab");
   const previousShortcut = previousCommand ? prettifyShortcutString(previousCommand.shortcut) : "";
   const nextShortcut = nextCommand ? prettifyShortcutString(nextCommand.shortcut) : "";
+  const audibleShortcut = audibleCommand ? prettifyShortcutString(audibleCommand.shortcut) : "";
 
   return {
     previous: "◀️ Previous Tab" + (previousShortcut ? " (" + previousShortcut + ")" : ""),
-    next: "▶️ Next Tab" + (nextShortcut ? " (" + nextShortcut + ")" : "")
+    next: "▶️ Next Tab" + (nextShortcut ? " (" + nextShortcut + ")" : ""),
+    nextAudible: "🔊 Next Audible Tab" + (audibleShortcut ? " (" + audibleShortcut + ")" : "")
   };
 }
 
-function createPrevAndNextTabMenus(commands) {
+function createNavigationMenus(commands) {
   if (!Array.isArray(commands)) {
     return;
   }
-  const titles = getPrevNextMenuTitles(commands);
+  const titles = getNavigationMenuTitles(commands);
 
   browser.menus.create({
     id: "previous",
@@ -107,12 +110,19 @@ function createPrevAndNextTabMenus(commands) {
     contexts: ["all", "tab"]
   }, onCreated);
 
+  browser.menus.create({
+    id: "next_audible_tab",
+    title: titles.nextAudible,
+    enabled: true,
+    contexts: ["all", "tab"]
+  }, onCreated);
+
   shortcutMenusCreated = true;
 }
 
 // Keep the displayed shortcut labels in sync when the user changes them in
 // Firefox's built-in Manage Extension Shortcuts UI.
-function refreshPrevNextMenuTitles() {
+function refreshNavigationMenuTitles() {
   if (!shortcutMenusCreated) {
     return;
   }
@@ -120,10 +130,11 @@ function refreshPrevNextMenuTitles() {
     if (!Array.isArray(commands)) {
       return;
     }
-    const titles = getPrevNextMenuTitles(commands);
+    const titles = getNavigationMenuTitles(commands);
     return Promise.all([
       browser.menus.update("previous", { title: titles.previous }),
-      browser.menus.update("next", { title: titles.next })
+      browser.menus.update("next", { title: titles.next }),
+      browser.menus.update("next_audible_tab", { title: titles.nextAudible })
     ]);
   }).catch(onError);
 }
@@ -334,6 +345,64 @@ function activatePreviousTab() {
 
 function activateNextTab() {
   navigateHistory(1).catch(onError);
+}
+
+function chooseNextAudibleTab(audibleTabs, activeTab) {
+  if (!audibleTabs || audibleTabs.length === 0) {
+    return null;
+  }
+  const activeWindowId = activeTab && typeof activeTab.windowId === "number"
+    ? activeTab.windowId
+    : null;
+
+  // Prefer audible tabs in the active window, then other windows, cycling
+  // through every audible tab in a predictable order.
+  const cycle = audibleTabs.slice().sort(function (a, b) {
+    const aSame = activeWindowId !== null && a.windowId === activeWindowId ? 0 : 1;
+    const bSame = activeWindowId !== null && b.windowId === activeWindowId ? 0 : 1;
+    if (aSame !== bSame) {
+      return aSame - bSame;
+    }
+    if (a.windowId !== b.windowId) {
+      return a.windowId - b.windowId;
+    }
+    return a.index - b.index;
+  });
+
+  if (activeTab) {
+    const activeIx = cycle.findIndex(tab => tab.id === activeTab.id);
+    if (activeIx !== -1) {
+      return cycle[(activeIx + 1) % cycle.length];
+    }
+    const nextInWindow = cycle.find(tab =>
+      tab.windowId === activeWindowId && tab.index > activeTab.index
+    );
+    if (nextInWindow) {
+      return nextInWindow;
+    }
+  }
+  return cycle[0];
+}
+
+async function activateNextAudibleTab() {
+  const [audibleTabs, activeTabs] = await Promise.all([
+    browser.tabs.query({ audible: true }),
+    browser.tabs.query({ active: true, currentWindow: true })
+  ]);
+  const playingTabs = (audibleTabs || []).filter(tab =>
+    tab &&
+    typeof tab.id === "number" &&
+    !(tab.mutedInfo && tab.mutedInfo.muted)
+  );
+  const target = chooseNextAudibleTab(playingTabs, activeTabs && activeTabs[0]);
+  if (!target) {
+    debugLog("No audible tabs to activate");
+    return;
+  }
+
+  // Focus failures should not prevent activating the tab.
+  await browser.windows.update(target.windowId, { focused: true }).catch(onError);
+  await browser.tabs.update(target.id, { active: true });
 }
 
 function removeHistoryEntriesByTabId(tabId) {
@@ -968,7 +1037,7 @@ browser.tabs.onDetached.addListener(scheduleProtectedTabPositionUpdate);
 browser.tabs.onAttached.addListener(scheduleProtectedTabPositionUpdate);
 
 if (browser.commands.onChanged) {
-  browser.commands.onChanged.addListener(refreshPrevNextMenuTitles);
+  browser.commands.onChanged.addListener(refreshNavigationMenuTitles);
 }
 
 // menu click handler
@@ -985,6 +1054,10 @@ browser.menus.onClicked.addListener(function (info, tab) {
     case "next":
       debugLog("next");
       nextClicked();
+      break;
+    case "next_audible_tab":
+      debugLog("next_audible_tab");
+      activateNextAudibleTab().catch(onError);
       break;
     case "close_host":
       closeByHost(info, tab);
@@ -1034,6 +1107,10 @@ browser.commands.onCommand.addListener(function (command) {
       debugLog("next");
       nextClicked();
       break;
+    case "nextAudibleTab":
+      debugLog("nextAudibleTab");
+      activateNextAudibleTab().catch(onError);
+      break;
     default:
       break;
   }
@@ -1074,6 +1151,10 @@ browser.runtime.onMessage.addListener((message) => {
     case "nextActiveTab":
       debugLog("next command message received");
       nextClicked();
+      break;
+    case "nextAudibleTab":
+      debugLog("next audible command message received");
+      activateNextAudibleTab().catch(onError);
       break;
     case "sort_by_url":
       sortTabsByUrlClicked();
