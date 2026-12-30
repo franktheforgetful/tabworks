@@ -90,11 +90,17 @@ function showError(message) {
   error.hidden = !message;
 }
 
+var saveStatusTimeout = null;
+
 function showStatus(message) {
   var status = document.querySelector("#saveStatus");
   status.textContent = message;
-  window.setTimeout(function () {
+  if (saveStatusTimeout !== null) {
+    window.clearTimeout(saveStatusTimeout);
+  }
+  saveStatusTimeout = window.setTimeout(function () {
     status.textContent = "";
+    saveStatusTimeout = null;
   }, 2000);
 }
 
